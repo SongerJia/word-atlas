@@ -69,8 +69,9 @@ pub fn read_media(app: AppHandle, rel: String) -> Result<Vec<u8>, String> {
     let sub = safe_rel(rel)?;
     let path = root.join(&sub);
     // 防路径穿越：规范化后必须仍在 root 下
+    let root_can = root.canonicalize().unwrap_or_else(|_| root.clone());
     let canonical = path.canonicalize().map_err(|_| format!("媒体文件不存在：{rel}"))?;
-    if !canonical.starts_with(&root) {
+    if !canonical.starts_with(&root_can) {
         return Err("非法媒体路径".into());
     }
     fs::read(&canonical).map_err(|e| format!("读媒体失败：{e}"))
