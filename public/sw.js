@@ -14,61 +14,6 @@ const TRIM_INTERVAL = 40;
 
 let mediaWrites = 0;
 
-/* 档位1：媒体外置 —— 安装包不含插画/音频，用户导入 word-atlas_*_media.zip 解压到 appData/media/atlas。
- * 当内置资源不存在（Tauri asset 协议会回退 index.html）时，向页面请求 Rust 的 read_media 命令读取本地文件。
- */
-const MEDIA_RE = /\/atlas\/(img|thumb|audio)\//;
-
-function askClient(rel) {
-  return new Promise((resolve, reject) => {
-    const ch = new MessageChannel();
-    const timer = setTimeout(() => reject(new Error("media read timeout")), 15000);
-    ch.port1.onmessage = (e) => {
-      clearTimeout(timer);
-      if (e.data && e.data.ok) resolve(new Uint8Array(e.data.bytes));
-      else reject(new Error((e.data && e.data.error) || "media not installed"));
-    };
-    self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((cs) => {
-      const c = cs[0];
-      if (!c) { clearTimeout(timer); reject(new Error("no client")); return; }
-      c.postMessage({ type: "atlas-media-read", rel }, [ch.port2]);
-    }).catch((e) => { clearTimeout(timer); reject(e); });
-  });
-}
-
-function contentTypeFor(p) {
-  if (p.endsWith(".mp3")) return "audio/mpeg";
-  if (p.endsWith(".webp")) return "image/webp";
-  if (p.endsWith(".png")) return "image/png";
-  if (p.endsWith(".jpg") || p.endsWith(".jpeg")) return "image/jpeg";
-  return "application/octet-stream";
-}
-
-async function fetchMedia(req) {
-  const url = new URL(req.url);
-  const rel = url.pathname.replace(/^\//, "");
-  try {
-    const res = await fetch(req);
-    const ct = (res.headers.get("content-type") || "").toLowerCase();
-    if (res.ok && !ct.includes("text/html")) {
-      // 确认不是 HTML 回退页（Tauri 对缺失资源有时按 .json/.mp3 给 MIME）
-      const head = await res.clone().arrayBuffer().then((b) => new Uint8Array(b.slice(0, 16)));
-      const s = String.fromCharCode(...head);
-      if (!/^\s*<!doctype|^\s*<html/i.test(s)) return res;
-    }
-  } catch { /* fall through to local pack */ }
-  const bytes = await askClient(rel);
-  return new Response(bytes, {
-    status: 200,
-    headers: {
-      "Content-Type": contentTypeFor(rel),
-      "Content-Length": String(bytes.byteLength),
-      "Accept-Ranges": "bytes",
-    },
-  });
-}
-
-
 self.addEventListener("install", () => self.skipWaiting());
 
 self.addEventListener("activate", (event) => {
@@ -138,7 +83,7 @@ async function handleAudioRange(event, req, cacheName) {
   const cache = await caches.open(cacheName);
   let fullRes = await cache.match(fullReq);
   if (!fullRes) {
-    const netRes = await fetchMedia(fullReq);
+    const netRes = await fetch(fullReq);
     if (!netRes.ok) return netRes;
     if (netRes.status === 200 && netRes.type === "basic") {
       event.waitUntil(putSafe(cacheName, fullReq, netRes.clone()));
@@ -243,7 +188,7 @@ self.addEventListener("fetch", (event) => {
     caches.match(req).then(
       (hit) =>
         hit ||
-        (MEDIA_RE.test(url.pathname) ? fetchMedia(req) : fetch(req)).then((res) => {
+        fetch(req).then((res) => {
           if (res.ok && res.type === "basic") {
             event.waitUntil(putSafe(cacheName, req, res.clone()));
           }

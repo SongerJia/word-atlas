@@ -2,13 +2,13 @@
   "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
   "productName": "Word Atlas",
   "mainBinaryName": "word-atlas",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "identifier": "com.songerjia.wordatlas",
   "build": {
     "frontendDist": "../dist",
     "devUrl": "http://localhost:5188",
     "beforeDevCommand": "npm run dev",
-    "beforeBuildCommand": "npm run build:slim"
+    "beforeBuildCommand": "npm run build"
   },
   "app": {
     "windows": [
@@ -29,10 +29,7 @@
   },
   "bundle": {
     "active": true,
-    "targets": [
-      "nsis",
-      "msi"
-    ],
+    "targets": ["nsis", "msi"],
     "publisher": "SongerJia",
     "shortDescription": "词光 · Word Atlas：一词一画，点亮雅思",
     "longDescription": "7,298 个雅思词条的离线插画词典与 FSRS 间隔复习桌面版，基于 designfuchen/word-atlas 二次开发（MIT / CC BY 4.0）。",
@@ -40,9 +37,7 @@
     "windows": {
       "wix": {
         "language": {
-          "zh-CN": {
-            "localePath": "wix/zh-CN.wxl"
-          }
+          "zh-CN": { "localePath": "wix/zh-CN.wxl" }
         }
       }
     },

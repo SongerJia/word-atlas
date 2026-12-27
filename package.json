@@ -1,12 +1,11 @@
 {
   "name": "word-atlas",
-  "version": "1.0.1",
+  "version": "1.0.2",
   "type": "module",
   "description": "A beautiful, open IELTS vocabulary atlas: 7,000+ illustrated words with UK/US audio, original examples and FSRS spaced repetition.",
   "scripts": {
     "dev": "vite --host 127.0.0.1",
     "build": "tsc -b && vite build",
-    "build:slim": "npm run build && node scripts/split-media.mjs",
     "preview": "vite preview --host 127.0.0.1",
     "test": "node --import tsx --test src/**/*.test.ts",
     "test:py": "python3 -m unittest discover -s scripts -p 'test_*.py' -v",
@@ -26,9 +25,7 @@
     "lucide-react": "^0.577.0",
     "react": "^19.2.0",
     "react-dom": "^19.2.0",
-    "ts-fsrs": "^5.4.2",
-    "@tauri-apps/api": "^2.13.0",
-    "@tauri-apps/plugin-dialog": "^2.9.0"
+    "ts-fsrs": "^5.4.2"
   },
   "devDependencies": {
     "@tauri-apps/cli": "^2.8.1",
