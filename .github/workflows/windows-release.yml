@@ -1,0 +1,86 @@
+name: Windows Release
+
+# 触发方式：
+#   1) Actions 页面手动 Run workflow（默认上传到 word-atlas-v1.0.0）
+#   2) 推 word-atlas-v* 标签
+# 全量内置媒体（约 645 MB / 37,700+ 文件），构建与上传耗时较长，超时给到 180 分钟。
+on:
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "要上传到的 Release tag"
+        required: true
+        default: "word-atlas-v1.0.0"
+  push:
+    tags:
+      - "word-atlas-v*"
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Setup Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Setup Rust
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Cache Rust build
+        uses: swatinem/rust-cache@v2
+        with:
+          workspaces: "./src-tauri -> target"
+
+      - name: Install frontend dependencies
+        run: npm ci
+
+      - name: Run unit tests and check atlas data
+        run: |
+          npm test
+          npm run check:atlas
+
+      # tauri build 会先执行 tauri.conf.json 里的 beforeBuildCommand（npm run build）
+      - name: Build Windows bundles (Tauri)
+        run: npx tauri build
+        env:
+          TAURI_SIGNING_PRIVATE_KEY: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY }}
+          TAURI_SIGNING_PRIVATE_KEY_PASSWORD: ${{ secrets.TAURI_SIGNING_PRIVATE_KEY_PASSWORD }}
+
+      - name: Run Rust unit tests
+        run: cargo test --manifest-path src-tauri/Cargo.toml --lib
+
+      - name: Upload installers to release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+        run: |
+          $nsis = Get-ChildItem "src-tauri/target/release/bundle/nsis/*.exe" | Select-Object -First 1
+          $msi = Get-ChildItem "src-tauri/target/release/bundle/msi/*.msi" | Select-Object -First 1
+          $ver = (Get-Content package.json -Raw | ConvertFrom-Json).version
+          $stage = "release-assets"
+          New-Item -ItemType Directory -Force -Path $stage | Out-Null
+          $nsisOut = Join-Path $stage "word-atlas_${ver}_x64-setup.exe"
+          $msiOut = Join-Path $stage "word-atlas_${ver}_x64.msi"
+          Copy-Item $nsis.FullName $nsisOut -Force
+          Copy-Item $msi.FullName $msiOut -Force
+          gh release view $env:TAG --repo ${{ github.repository }}
+          if ($LASTEXITCODE -ne 0) {
+            gh release create $env:TAG --repo ${{ github.repository }} --verify-tag --title "Word Atlas $env:TAG" --notes "Windows 安装包（全量内置 7,298 词条、插画与音频；由 Windows Release 流水线自动构建）"
+          }
+          Write-Host "Uploading to $env:TAG : $($nsisOut) / $($msiOut)"
+          gh release upload $env:TAG $nsisOut $msiOut --clobber --repo ${{ github.repository }}

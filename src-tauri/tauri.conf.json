@@ -1,0 +1,51 @@
+{
+  "$schema": "../node_modules/@tauri-apps/cli/config.schema.json",
+  "productName": "Word Atlas",
+  "mainBinaryName": "word-atlas",
+  "version": "1.0.0",
+  "identifier": "com.songerjia.wordatlas",
+  "build": {
+    "frontendDist": "../dist",
+    "devUrl": "http://localhost:5188",
+    "beforeDevCommand": "npm run dev",
+    "beforeBuildCommand": "npm run build"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "词光 Word Atlas",
+        "width": 1280,
+        "height": 820,
+        "minWidth": 960,
+        "minHeight": 640,
+        "center": true,
+        "resizable": true
+      }
+    ],
+    "security": {
+      "csp": "default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self' ipc: http://ipc.localhost http://tauri.localhost tauri: asset: blob: data:; worker-src 'self' blob:; frame-src 'self' blob:; object-src 'none'; base-uri 'self'",
+      "devCsp": null
+    }
+  },
+  "bundle": {
+    "active": true,
+    "targets": ["nsis", "msi"],
+    "publisher": "SongerJia",
+    "shortDescription": "词光 · Word Atlas：一词一画，点亮雅思",
+    "longDescription": "7,298 个雅思词条的离线插画词典与 FSRS 间隔复习桌面版，基于 designfuchen/word-atlas 二次开发（MIT / CC BY 4.0）。",
+    "copyright": "Copyright © 2026 Word Atlas contributors. 代码 MIT，词库/插画/录音 CC BY 4.0。",
+    "windows": {
+      "wix": {
+        "language": {
+          "zh-CN": { "localePath": "wix/zh-CN.wxl" }
+        }
+      }
+    },
+    "icon": [
+      "icons/32x32.png",
+      "icons/128x128.png",
+      "icons/128x128@2x.png",
+      "icons/icon.ico"
+    ]
+  }
+}

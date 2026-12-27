@@ -15,7 +15,10 @@
     "render:cards": "node scripts/render-cards.mjs",
     "pack:public": "python3 scripts/package_public.py --out ../word-atlas-public",
     "format": "prettier --write src vite.config.ts scripts/*.mjs package.json tsconfig.json",
-    "format:check": "prettier --check src vite.config.ts scripts/*.mjs package.json tsconfig.json"
+    "format:check": "prettier --check src vite.config.ts scripts/*.mjs package.json tsconfig.json",
+    "tauri": "tauri",
+    "tauri:dev": "tauri dev",
+    "tauri:build": "tauri build"
   },
   "dependencies": {
     "@fontsource-variable/fraunces": "^5.3.0",
@@ -25,6 +28,7 @@
     "ts-fsrs": "^5.4.2"
   },
   "devDependencies": {
+    "@tauri-apps/cli": "^2.8.1",
     "@types/node": "^26.6.11",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.2.0",
