@@ -4,7 +4,7 @@ name: Windows Release
 
 # 触发方式：
 
-#   1) Actions 页面手动 Run workflow（默认上传到 word-atlas-v1.0.0）
+#   1) Actions 页面手动 Run workflow（默认上传到 word-atlas-v1.0.1）
 
 #   2) 推 word-atlas-v* 标签
 
@@ -22,7 +22,7 @@ on:
 
         required: true
 
-        default: "word-atlas-v1.0.0"
+        default: "word-atlas-v1.0.1"
 
   push:
 
