@@ -55,7 +55,7 @@ export function MediaPackSetup() {
     <div role="status" className="fixed inset-x-0 top-0 z-[90] flex flex-wrap items-center justify-center gap-2 border-b border-[var(--line)] bg-[var(--card,#fff)]/95 px-4 py-2 text-[13px] shadow-sm backdrop-blur">
       <span className="font-medium">离线插画与朗读包未安装</span>
       <span className="opacity-70">词库与背词可正常使用；导入媒体包后解锁全部插画与英美发音（约 620 MB）</span>
-      <a href={`${REPO_URL}/releases`} target="_blank" rel="noopener noreferrer" className="underline">下载媒体包</a>
+      <a href={`${REPO_URL}/releases/latest`} target="_blank" rel="noopener noreferrer" className="underline">下载媒体包</a>
       <button type="button" onClick={() => void pick()} disabled={busy} className="rounded-full bg-[var(--accent,#2563eb)] px-3 py-1 text-[12px] font-medium text-white disabled:opacity-60">
         {busy ? "导入中…" : "选择本地 zip 导入"}
       </button>
