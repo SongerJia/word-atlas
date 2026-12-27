@@ -6,7 +6,7 @@ use std::fs;
 use std::io::{Cursor, Read};
 use std::path::{Component, Path, PathBuf};
 
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager};
 
 #[derive(serde::Serialize)]
 pub struct MediaStatus {
@@ -86,8 +86,8 @@ pub fn import_media_bundle(app: AppHandle, path: String) -> Result<MediaStatus, 
     let mut count = 0u64;
     for i in 0..archive.len() {
         let mut entry = archive.by_index(i).map_err(|e| e.to_string())?;
-        let name = entry.name().to_string();
-        let rel = name.trim_start_matches('/');
+        let Some(enclosed) = entry.enclosed_name() else { continue };
+        let rel = enclosed.to_string_lossy().replace('\\', "/");
         let Some(rest) = rel.strip_prefix("atlas/") else { continue };
         if !rest.starts_with("img/") && !rest.starts_with("thumb/") && !rest.starts_with("audio/") {
             continue;
